@@ -1,0 +1,1 @@
+{"name":"fila-distribuida","private":true,"type":"module","scripts":{"worker":"tsx src/worker.ts","test":"tsx --test --test-concurrency=1 test/queue.test.ts test/kafka.test.ts","typecheck":"tsc --noEmit -p ."},"dependencies":{"kafkajs":"^2.2.4","pg":"^8.23.1"},"devDependencies":{"@types/node":"^26.6.12","@types/pg":"^8.23.1","tsx":"^4.23.16","typescript":"^5.9.3"}}

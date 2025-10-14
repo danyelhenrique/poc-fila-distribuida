@@ -1,0 +1,30 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    ports: ["127.0.0.1:9092:9092"]
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: poc
+    ports: ["127.0.0.1:5544:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+  worker:
+    build: .
+    profiles: [app]
+    environment:
+      DATABASE_URL: postgres://postgres:poc@db:5432/postgres
+      HOST: 0.0.0.0
+      KAFKA_BROKERS: ${KAFKA_BROKERS:-}
+      API_TOKEN: ${API_TOKEN:-troque}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+    ports: ["127.0.0.1:9464:9464"]
+    depends_on:
+      db:
+        condition: service_healthy
+  prometheus:
+    image: prom/prometheus
+    profiles: [app]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
